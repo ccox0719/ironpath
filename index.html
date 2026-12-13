@@ -255,6 +255,58 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
 .rir-row{display:flex;gap:6px;margin-top:10px;align-items:center;flex-wrap:wrap}
 .rir-choice{padding:7px 10px;border:1px solid var(--border2);background:var(--bg);color:var(--text2);border-radius:6px;font-size:11px;cursor:pointer}
 .rir-choice.active{border-color:var(--orange);background:var(--orange-dim);color:var(--orange)}
+
+/* ===== b9: Circuit tap mode ===== */
+.stats-grid,#overloadTip,.ip-hide,#fatigueRow{display:none!important}
+#sessionBody>*{flex-shrink:0}
+.cx-plan{margin-bottom:2px}
+.cx-intro{font-size:12px;color:var(--text2);line-height:1.5;padding:2px 2px 4px}
+.cx-track{display:flex;gap:4px;margin:2px 0 4px}
+.cx-track i{flex:1;height:5px;border-radius:3px;background:var(--border2);overflow:hidden;position:relative}
+.cx-track i b{position:absolute;inset:0 auto 0 0;background:var(--orange);transition:width .25s}
+.cx-track i.done b{background:var(--green)}
+.cx-now{width:100%;border:none;border-radius:16px;background:linear-gradient(160deg,#f05a1a,#c8410b);color:#fff;padding:18px 18px 16px;text-align:left;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 10px 30px rgba(240,90,26,.25);transition:transform .12s;user-select:none;-webkit-user-select:none;font-family:inherit}
+.cx-now:active{transform:scale(.98)}
+.cx-now::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.12),transparent 55%);pointer-events:none}
+.cx-now-label{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:2.5px;opacity:.85}
+.cx-now-name{font-family:'Barlow Condensed',sans-serif;font-size:30px;font-weight:800;line-height:1.05;margin-top:4px;text-transform:uppercase;letter-spacing:.5px}
+.cx-now-reps{display:flex;align-items:baseline;gap:8px;margin-top:10px}
+.cx-now-reps strong{font-family:'Barlow Condensed',sans-serif;font-size:64px;font-weight:800;line-height:.9}
+.cx-now-reps span{font-size:14px;font-weight:600;opacity:.9;text-transform:uppercase;letter-spacing:1px}
+.cx-now-tap{margin-top:14px;background:rgba(0,0,0,.22);border-radius:10px;padding:12px;text-align:center;font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:800;letter-spacing:3px}
+.cx-now.all-done{background:linear-gradient(160deg,#2fa565,#1e7a49);box-shadow:0 10px 30px rgba(61,190,120,.2)}
+.cx-now.bump{animation:cxBump .35s ease}
+@keyframes cxBump{0%{transform:scale(1)}40%{transform:scale(.96)}100%{transform:scale(1)}}
+.cx-sub{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:var(--text2);padding:2px 4px}
+.cx-sub b{color:var(--text);font-weight:600}
+.cx-links{display:flex;gap:8px;flex-shrink:0}
+.cx-link{background:var(--card);border:1px solid var(--border2);color:var(--text2);border-radius:8px;padding:7px 11px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;letter-spacing:1px;cursor:pointer}
+.cx-link:disabled{opacity:.35}
+.cx-card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:border-color .2s,opacity .2s}
+.cx-card.active{border-color:var(--orange-glow)}
+.cx-card.done{border-color:rgba(61,190,120,.45);opacity:.6}
+.cx-head{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-bottom:1px solid var(--border)}
+.cx-title{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:15px;letter-spacing:2px}
+.cx-card.done .cx-title{color:var(--green)}
+.cx-rounds{font-family:'DM Mono',monospace;font-size:11px;color:var(--text3)}
+.cx-row{display:flex;align-items:center;gap:12px;width:100%;background:none;border:none;border-top:1px solid var(--border);color:var(--text);padding:14px;text-align:left;cursor:pointer;min-height:68px;font-family:inherit;user-select:none;-webkit-user-select:none}
+.cx-row:first-of-type{border-top:none}
+.cx-row:active{background:var(--card2)}
+.cx-row.current{background:var(--orange-dim)}
+.cx-row.done{opacity:.55}
+.cx-row-main{flex:1;min-width:0}
+.cx-row-name{font-size:16px;font-weight:600;line-height:1.2}
+.cx-dots{display:flex;gap:5px;margin-top:7px}
+.cx-dots i{width:18px;height:6px;border-radius:3px;background:var(--border2)}
+.cx-dots i.on{background:var(--orange)}
+.cx-row.done .cx-dots i.on{background:var(--green)}
+.cx-row-reps{text-align:right;flex-shrink:0}
+.cx-row-reps strong{display:block;font-family:'Barlow Condensed',sans-serif;font-size:30px;font-weight:800;line-height:1}
+.cx-row-reps span{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px}
+.cx-row.done .cx-row-reps strong{color:var(--green)}
+.cx-info{width:34px;height:34px;border-radius:8px;border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;color:var(--text3);font-size:13px;flex-shrink:0}
+.cx-plan .cx-row{min-height:58px;padding:12px 14px}
+.cx-plan .cx-row-reps strong{font-size:24px}
 </style>
 <link rel="stylesheet" href="bodyweight.css">
 </head>
@@ -263,7 +315,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
 
   <!-- HEADER -->
   <header class="header">
-    <div class="header-logo">IRON <span>PATH</span><span style="font-size:10px;font-family:'DM Mono',monospace;color:var(--text3);letter-spacing:0;margin-left:6px;font-weight:400;vertical-align:middle">b8</span></div>
+    <div class="header-logo">IRON <span>PATH</span><span style="font-size:10px;font-family:'DM Mono',monospace;color:var(--text3);letter-spacing:0;margin-left:6px;font-weight:400;vertical-align:middle">b9</span></div>
     <div class="header-right">
       <div class="icon-btn" onclick="showWarmupPanel()" title="Warm-up">
         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
@@ -340,7 +392,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
         <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
       </button>
 
-      <div>
+      <div class="ip-hide">
         <div class="section-label" style="margin-bottom:8px">Personal Records</div>
         <div class="pr-list" id="prList"></div>
       </div>
@@ -374,15 +426,15 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
     <!-- PROGRESS -->
     <div id="page-progress" class="page">
       <section class="card" id="baHistory" hidden></section>
-      <div class="section-label">Volume This Month</div>
-      <div class="card">
+      <div class="section-label ip-hide">Volume This Month</div>
+      <div class="card ip-hide">
         <div class="vol-num" id="totalVolDisp">0</div>
         <div class="vol-unit">lbs lifted this month</div>
         <div class="chart-wrap" style="margin-top:14px" id="volChart"></div>
       </div>
 
-      <div class="section-label">Weekly Volume Breakdown</div>
-      <div class="card">
+      <div class="section-label ip-hide">Weekly Volume Breakdown</div>
+      <div class="card ip-hide">
         <div id="volBreakdown"></div>
       </div>
 
@@ -391,8 +443,8 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
         <div style="display:flex;gap:5px;flex-wrap:wrap" id="consistencyGrid"></div>
       </div>
 
-      <div class="section-label">Body Weight</div>
-      <div class="card">
+      <div class="section-label ip-hide">Body Weight</div>
+      <div class="card ip-hide">
         <div class="bw-row">
           <div class="bw-input-wrap">
             <input class="bw-input" type="number" placeholder="185" id="bwInput">
@@ -403,8 +455,8 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
         <div style="margin-top:10px" id="bwHistory"></div>
       </div>
 
-      <div class="section-label">Achievements</div>
-      <div class="badge-grid" id="badgeGrid"></div>
+      <div class="section-label ip-hide">Achievements</div>
+      <div class="badge-grid ip-hide" id="badgeGrid"></div>
 
       <button class="quick-btn" style="background:var(--card);color:var(--text);border:1px solid var(--border)" onclick="exportCSV()">
         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -423,14 +475,14 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
       <div class="section-label">Preferences</div>
       <div class="card">
         <div class="settings-row">
-          <div><div class="settings-label">Auto Rest Timer</div><div class="settings-sub">Starts after each logged set</div></div>
+          <div><div class="settings-label">Auto Rest Timer</div><div class="settings-sub">Starts after each circuit round</div></div>
           <div class="toggle on" id="togRest" onclick="this.classList.toggle('on')"></div>
         </div>
-        <div class="settings-row">
+        <div class="settings-row ip-hide">
           <div><div class="settings-label">Quick Log Mode</div><div class="settings-sub">Tap set buttons instead of typing weight &amp; reps</div></div>
           <div class="toggle" id="togQuick" onclick="toggleQuickLog(this)"></div>
         </div>
-        <div class="settings-row">
+        <div class="settings-row ip-hide">
           <div><div class="settings-label">Overload Tips</div><div class="settings-sub">Weight increase suggestions</div></div>
           <div class="toggle on" id="togOverload" onclick="this.classList.toggle('on')"></div>
         </div>
@@ -481,7 +533,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
       <div class="section-label">About</div>
       <div class="card">
         <div class="settings-row" style="border:none">
-          <div><div class="settings-label">Iron Path</div><div class="settings-sub">Build b8 · Adaptive 3 + 2 Training</div></div>
+          <div><div class="settings-label">Iron Path</div><div class="settings-sub">Build b9 · Circuit Tap Mode</div></div>
         </div>
       </div>
     </div>
@@ -1254,38 +1306,16 @@ function switchWorkout(letter,el){
 
 // ===================== EXERCISE LIST =====================
 function renderExerciseList(letter){
-  const base=WORKOUTS[letter];
-  const focus=getFocusExs();
-  const labelOf={};
-  (PAIRS[letter]||[]).forEach((p,pi)=>p.forEach((id,ei)=>labelOf[id]=(pi+1)+(ei===0?'A':'B')));
-  const exs=focus.concat(base);
-  const totalSets=exs.reduce((a,e)=>a+e.sets,0);
-  const est=Math.round(totalSets*2.5+5);
+  const circuits=buildCircuits(letter,false);
   document.getElementById('exerciseList').innerHTML=
-    `<div style="font-size:12px;color:var(--text2);padding:2px 2px 10px;line-height:1.5"><strong style="color:var(--orange)">${WORKOUT_NAMES[letter]||letter}</strong> · ⏱ ~${est} min · no exercise repeats across A/B/C · use the rest timer between hard sets</div>`+
-    exs.map((ex,i)=>{
-      const isFocus=i<focus.length;
-      const base=WORKOUTS[letter]||[];
-      const isInBase=base.find(x=>x.id===ex.id);
-      const custOverride=getExerciseOverride(letter,ex.id);
-      if(isInBase&&custOverride?.removed)return '';
-      const tag=isFocus?'★':(labelOf[ex.id]||'0'+(i+1-focus.length));
-      const custom=isInBase?applyCustom(ex,letter):ex;
-      const swapId=isInBase?getCustomProgram()[letter]?.[ex.id]?.swapId:null;
-      const swapped=swapId?getAllEx().find(x=>x.id===swapId):null;
-      const displayEx=swapped||ex;
-      const customTag=swapped||custom.sets!==ex.sets||custom.reps!==getReps(ex)?'<span style="color:var(--orange);font-size:9px;letter-spacing:1px">CUSTOM</span>':'';
-      return `<div class="exercise-card" onclick="showDetail('${displayEx.id}')" ${isFocus?'style="border-color:var(--orange-glow)"':''}>
-      <div class="ex-header">
-        <div class="ex-num" ${isFocus?'style="background:var(--orange-dim);color:var(--orange)"':''}>${tag}</div>
-        <div class="ex-info">
-          <div class="ex-name">${displayEx.name}${isFocus?' <span style="font-size:9px;color:var(--orange);letter-spacing:1px;vertical-align:middle">FOCUS</span>':''}${customTag}</div>
-          <div class="ex-sets">${custom.sets} sets × ${getReps(custom)}</div>
-          <div class="ex-muscles">${displayEx.muscles.map(m=>`<span class="muscle-chip">${m}</span>`).join('')}</div>
-        </div>
-        <div class="ex-arrow"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></div>
-      </div>
-    </div>`;}).join('');
+    `<div class="cx-intro"><strong style="color:var(--orange)">${WORKOUT_NAMES[letter]||letter}</strong> · ${circuits.length} circuits · tap an exercise for how-to</div>`+
+    circuits.map((c,ci)=>`<div class="cx-card cx-plan">
+      <div class="cx-head"><div class="cx-title">CIRCUIT ${ci+1}</div><div class="cx-rounds">${c.rounds} ROUND${c.rounds>1?'S':''}</div></div>
+      ${c.exs.map(ex=>{const r=repParts(getReps(ex));return `<button class="cx-row" onclick="showDetail('${ex.id}')">
+        <div class="cx-row-main"><div class="cx-row-name">${ex.name}</div>${ex.sets<c.rounds?`<div style="font-size:11px;color:var(--text3);margin-top:4px">${ex.sets} rounds only</div>`:''}</div>
+        <div class="cx-row-reps"><strong>${r.big}</strong><span>${r.small}</span></div>
+      </button>`;}).join('')}
+    </div>`).join('');
 }
 
 // ===================== EXERCISE DETAIL =====================
@@ -1473,28 +1503,62 @@ function rotateWorkoutExercises(letter,exercises){
   const offset=Math.abs(Number(S.workoutRotations?.[letter]||0))%exercises.length;
   return exercises.slice(offset).concat(exercises.slice(0,offset));
 }
+// ===================== CIRCUIT SESSION (b9) =====================
+const CIRCUITS={
+  A:[['db-bench','lat-raise'],['seated-press','band-pushdown'],['incline-press']],
+  B:[['db-row','face-pull'],['band-lat-pulldown','hammer-curl'],['chest-row','band-pull-apart']],
+  C:[['goblet-squat','dead-bug'],['rdl','band-pallof'],['bss','band-leg-curl']]
+};
+let cxCircuits=[],cxSteps=[],cxHistory=[];
+
+function repParts(reps){
+  const s=String(reps||'').trim();
+  const m=s.match(/^(\d+(?:\s*[-–]\s*\d+)?)\s*(.*)$/);
+  if(!m)return{big:'MAX',small:s||'reps'};
+  const big=m[1].replace(/\s*[-–]\s*/,'–');
+  let rest=m[2].trim();
+  if(/^sec/i.test(rest))return{big,small:rest};
+  return{big,small:rest?'reps · '+rest:'reps'};
+}
+function sessionExercises(letter){
+  return WORKOUTS[letter]
+    .filter(e=>!getExerciseOverride(letter,e.id)?.removed)
+    .map(e=>{
+      const custom=applyCustom(e,letter);
+      const swapped=getExerciseForSession(e.id,letter);
+      return{...(swapped||e),sets:Math.max(1,Number(custom.sets)||1),reps:custom.reps,slotId:e.id};
+    });
+}
+function buildCircuits(letter,rotate){
+  const exs=sessionExercises(letter);
+  const bySlot={};exs.forEach(e=>bySlot[e.slotId]=e);
+  const used=new Set();
+  let circuits=(CIRCUITS[letter]||[]).map(ids=>{
+    const list=ids.map(id=>bySlot[id]).filter(Boolean);
+    list.forEach(e=>used.add(e.slotId));
+    return list;
+  });
+  const leftovers=exs.filter(e=>!used.has(e.slotId));
+  if(leftovers.length)circuits.push(leftovers);
+  circuits=circuits.filter(c=>c.length).map(list=>({exs:list,rounds:Math.max(...list.map(e=>e.sets))}));
+  if(rotate&&circuits.length){
+    const off=Math.abs(Number(S.workoutRotations?.[letter]||0))%circuits.length;
+    circuits=circuits.slice(off).concat(circuits.slice(0,off));
+  }
+  return circuits;
+}
 function startWorkout(forceLetter){
   activeLetter=['A','B','C'].includes(forceLetter)?forceLetter:S.nextWorkout;
-  const base=WORKOUTS[activeLetter]
-    .filter(e=>!getExerciseOverride(activeLetter,e.id)?.removed)
-    .map(e=>{
-      const custom=applyCustom(e,activeLetter);
-      const swapped=getExerciseForSession(e.id,activeLetter);
-      return{...(swapped||e),sets:custom.sets,reps:custom.reps,slotId:e.id};
-    });
-  activeSessionExs=rotateWorkoutExercises(activeLetter,base);
-  // New workout, new one-time reminder.
+  cxCircuits=buildCircuits(activeLetter,true);
+  activeSessionExs=cxCircuits.flatMap(c=>c.exs);
+  cxSteps=[];cxHistory=[];
+  cxCircuits.forEach((c,ci)=>{
+    for(let r=1;r<=c.rounds;r++)c.exs.forEach((ex,ei)=>{if(r<=ex.sets)cxSteps.push({ci,ei,round:r,done:false});});
+  });
   watchReminderShown=false;
   dismissWatchReminder();
-
   document.getElementById('sessionTitle').textContent=`WORKOUT ${activeLetter} · ${WORKOUT_NAMES[activeLetter]||''}`;
-  document.getElementById('sessionBody').innerHTML=`
-    <div style="font-size:12px;color:var(--text2);line-height:1.5;padding:2px 2px 6px">
-      Just complete each exercise and check it off. IronPath rotates the starting exercise every time you return to Workout ${activeLetter}.
-    </div>
-    ${activeSessionExs.map((ex,i)=>sessionCardHTML(ex,i)).join('')}
-  `;
-
+  renderCircuitSession();
   const fb=document.getElementById('finishBtn');
   if(fb)fb.classList.remove('ready');
   sessionStart=Date.now();
@@ -1504,7 +1568,99 @@ function startWorkout(forceLetter){
     const clock=document.getElementById('sessionClock');
     if(clock)clock.textContent=`${Math.floor(e/60)}:${String(e%60).padStart(2,'0')}`;
   },1000);
+  document.getElementById('sessionBody').scrollTop=0;
   document.getElementById('sessionOverlay').classList.add('active');
+}
+function cxCurrentIndex(){return cxSteps.findIndex(s=>!s.done);}
+function cxExSteps(ci,ei){return cxSteps.filter(s=>s.ci===ci&&s.ei===ei);}
+function renderCircuitSession(){
+  const cur=cxCurrentIndex();
+  const step=cur>=0?cxSteps[cur]:null;
+  const nextIdx=cur>=0?cxSteps.findIndex((s,i)=>i>cur&&!s.done):-1;
+  const next=nextIdx>=0?cxSteps[nextIdx]:null;
+  const exOf=s=>cxCircuits[s.ci].exs[s.ei];
+
+  const track=cxCircuits.map((c,ci)=>{
+    const all=cxSteps.filter(s=>s.ci===ci);const d=all.filter(s=>s.done).length;
+    return `<i class="${d===all.length?'done':''}"><b style="width:${all.length?d/all.length*100:0}%"></b></i>`;
+  }).join('');
+
+  let hero;
+  if(step){
+    const ex=exOf(step);const r=repParts(getReps(ex));const c=cxCircuits[step.ci];
+    hero=`<button class="cx-now" id="cxNow" onclick="cxTapCurrent()">
+      <div class="cx-now-label">CIRCUIT ${step.ci+1} OF ${cxCircuits.length} · ROUND ${step.round} OF ${c.rounds}</div>
+      <div class="cx-now-name">${ex.name}</div>
+      <div class="cx-now-reps"><strong>${r.big}</strong><span>${r.small}</span></div>
+      <div class="cx-now-tap">TAP WHEN DONE ✓</div>
+    </button>`;
+  }else{
+    hero=`<button class="cx-now all-done" onclick="finishWorkout()">
+      <div class="cx-now-label">EVERY CIRCUIT COMPLETE</div>
+      <div class="cx-now-name">Nice work</div>
+      <div class="cx-now-tap">FINISH WORKOUT ✓</div>
+    </button>`;
+  }
+  const nextTxt=next?(()=>{const ex=exOf(next);const r=repParts(getReps(ex));
+    const lbl=next.ci!==step.ci?'Next circuit':(next.round!==step.round?'Next round':'Up next');
+    return `${lbl}: <b>${ex.name}</b> · ${r.big}`;})():(step?'Last one — finish strong':'');
+  const sub=`<div class="cx-sub"><div>${nextTxt}</div><div class="cx-links">
+      ${step?`<button class="cx-link" onclick="showDetail('${exOf(step).id}')">HOW TO</button>`:''}
+      <button class="cx-link" onclick="cxUndo()" ${cxHistory.length?'':'disabled'}>UNDO</button></div></div>`;
+
+  const cards=cxCircuits.map((c,ci)=>{
+    const all=cxSteps.filter(s=>s.ci===ci);
+    const doneCount=all.filter(s=>s.done).length;
+    const cDone=doneCount===all.length;
+    const roundNow=cDone?c.rounds:Math.min(c.rounds,(all.find(s=>!s.done)||{round:c.rounds}).round);
+    return `<div class="cx-card ${cDone?'done':''} ${step&&step.ci===ci?'active':''}">
+      <div class="cx-head"><div class="cx-title">${cDone?'✓ ':''}CIRCUIT ${ci+1}</div><div class="cx-rounds">${cDone?'DONE':`ROUND ${roundNow}/${c.rounds}`}</div></div>
+      ${c.exs.map((ex,ei)=>{
+        const st=cxExSteps(ci,ei);const d=st.filter(s=>s.done).length;const r=repParts(getReps(ex));
+        const isCur=step&&step.ci===ci&&step.ei===ei;
+        return `<button class="cx-row ${d===st.length?'done':''} ${isCur?'current':''}" onclick="cxTapExercise(${ci},${ei})">
+          <div class="cx-row-main"><div class="cx-row-name">${ex.name}</div>
+            <div class="cx-dots">${st.map(s=>`<i class="${s.done?'on':''}"></i>`).join('')}</div></div>
+          <div class="cx-row-reps"><strong>${r.big}</strong><span>${r.small}</span></div>
+        </button>`;}).join('')}
+    </div>`;
+  }).join('');
+
+  document.getElementById('sessionBody').innerHTML=`<div class="cx-track">${track}</div>${hero}${sub}${cards}`;
+  const fb=document.getElementById('finishBtn');
+  if(fb)fb.classList.toggle('ready',!step);
+}
+function cxMark(idx){
+  if(idx<0||cxSteps[idx].done)return;
+  const s=cxSteps[idx];
+  s.done=true;
+  cxHistory.push(idx);
+  if(navigator.vibrate)navigator.vibrate(25);
+  showWatchReminder();
+  const roundDone=cxSteps.filter(x=>x.ci===s.ci&&x.round===s.round).every(x=>x.done);
+  const anyLeft=cxSteps.some(x=>!x.done);
+  renderCircuitSession();
+  const now=document.getElementById('cxNow');
+  if(now){now.classList.remove('bump');void now.offsetWidth;now.classList.add('bump');}
+  if(roundDone&&anyLeft){
+    if(navigator.vibrate)navigator.vibrate([40,60,40]);
+    if(document.getElementById('togRest').classList.contains('on')){
+      const c=cxCircuits[s.ci];
+      showRestTimer(Math.max(...c.exs.map(ex=>getRestTime(ex.slotId,activeLetter))));
+    }
+  }
+  if(!anyLeft){
+    if(navigator.vibrate)navigator.vibrate([60,80,60,80,120]);
+    document.getElementById('sessionBody').scrollTop=0;
+  }
+}
+function cxTapCurrent(){cxMark(cxCurrentIndex());}
+function cxTapExercise(ci,ei){cxMark(cxSteps.findIndex(s=>s.ci===ci&&s.ei===ei&&!s.done));}
+function cxUndo(){
+  const idx=cxHistory.pop();
+  if(idx===undefined)return;
+  cxSteps[idx].done=false;
+  renderCircuitSession();
 }
 
 const setCounts={};
@@ -1571,7 +1727,7 @@ function finishWorkout(){
   const mins=Math.floor(elapsed/60);
   clearInterval(sessionInt);
 
-  const completed=activeSessionExs.filter(ex=>document.getElementById('done-'+ex.id)?.classList.contains('done'));
+  const completed=cxCircuits.flatMap((c,ci)=>c.exs.filter((ex,ei)=>cxExSteps(ci,ei).some(s=>s.done)));
   S.workouts.push({
     ts:Date.now(),
     workout:activeLetter,
