@@ -900,11 +900,7 @@ const FOCUS_POOLS={
      instructions:'Hold one dumbbell overhead with both hands. Lower behind your head by bending the elbows, then extend. Overhead position stretches the long head.',
      tips:['Elbows pointed forward, not flared','Deep stretch behind the head','Core tight to protect the back'],
      mistakes:['Elbows flaring wide','Arching the lower back','Cutting the stretch short']},
-    {id:'f-skull',name:'Dumbbell Skull Crusher',sets:2,reps:{bal:'10-12',mass:'8-10',cut:'12-15'},muscles:['Triceps'],
-     video:'https://www.youtube.com/results?search_query=dumbbell+skull+crusher+proper+form',
-     instructions:'Lie on the bench, dumbbells above your chest with a neutral grip. Bend at the elbows to lower toward your forehead, then extend back up.',
-     tips:['Only the forearms move — upper arms stay put','Neutral grip is easier on the elbows','Control the descent'],
-     mistakes:['Upper arms drifting back','Flaring elbows','Going too heavy and straining elbows']},
+
   ],
   quads:[
     {id:'f-heel-squat',name:'Heel-Elevated Goblet Squat',sets:2,reps:{bal:'12-15',mass:'8-10',cut:'15-20'},muscles:['Quads'],
@@ -979,6 +975,11 @@ const FOCUS_POOLS={
      mistakes:['Setting them down early','Slouching','Holding your breath']},
   ]
 };
+const RETIRED_SKULL_CRUSHER={id:'f-skull',name:'Dumbbell Skull Crusher',sets:2,reps:{bal:'10-12',mass:'8-10',cut:'12-15'},muscles:['Triceps'],
+     video:'https://www.youtube.com/results?search_query=dumbbell+skull+crusher+proper+form',
+     instructions:'Lie on the bench, dumbbells above your chest with a neutral grip. Bend at the elbows to lower toward your forehead, then extend back up.',
+     tips:['Only the forearms move — upper arms stay put','Neutral grip is easier on the elbows','Control the descent'],
+     mistakes:['Upper arms drifting back','Flaring elbows','Going too heavy and straining elbows']};
 const FOCUS_LABELS={reardelts:'Rear Delts',sidedelts:'Side Delts',upperchest:'Upper Chest',midchest:'Mid Chest',lats:'Lats / Width',upperback:'Upper Back',biceps:'Biceps',triceps:'Triceps',quads:'Quads',hamstrings:'Hamstrings',glutes:'Glutes',calves:'Calves',core:'Core / Abs',grip:'Grip / Forearms'};
 const FOCUS_GROUPS={'Shoulders':['reardelts','sidedelts'],'Chest':['upperchest','midchest'],'Back':['lats','upperback'],'Arms':['biceps','triceps'],'Legs':['quads','hamstrings','glutes','calves'],'Other':['core','grip']};
 const FOCUS_NOTES={reardelts:'Useful when extra shoulder-health work is a real priority.',sidedelts:'Adds a small amount of direct shoulder volume.',upperchest:'Adds targeted upper-chest work.',midchest:'Adds targeted chest work.',lats:'Adds vertical-pulling volume.',upperback:'Adds posture-focused upper-back work.',biceps:'Adds direct arm work beyond rows and pulldowns.',triceps:'Adds direct arm work beyond pressing.',quads:'Adds knee-dominant leg volume.',hamstrings:'Adds posterior-chain volume.',glutes:'Adds hip-extension volume.',calves:'Adds direct ankle and calf work.',core:'Adds rotational or lateral trunk work.',grip:'Adds extra grip work beyond the programmed carries.'};
@@ -1064,6 +1065,11 @@ if(S.programVersion!=='simple-rotate-v1'){
   S.customProgram={};
   S.programVersion='simple-rotate-v1';
 }
+let replacedSkullCrusher=false;
+Object.values(S.customProgram).forEach(workout=>Object.values(workout||{}).forEach(override=>{
+  if(override?.swapId==='f-skull'){override.swapId='chest-row';replacedSkullCrusher=true;}
+}));
+if(replacedSkullCrusher)save();
 S.workoutRotations=S.workoutRotations||{A:0,B:0,C:0};
 ['A','B','C'].forEach(k=>{if(!Number.isFinite(Number(S.workoutRotations[k])))S.workoutRotations[k]=0;});
 if(!['A','B','C'].includes(S.nextWorkout))S.nextWorkout='A';
@@ -1147,7 +1153,7 @@ function setMode(m,el){
 }
 
 // ===================== HELPERS =====================
-function getAllEx(){return Object.keys(WORKOUTS).flatMap(k=>WORKOUTS[k]).concat(Object.values(FOCUS_POOLS).flat());}
+function getAllEx(){return Object.keys(WORKOUTS).flatMap(k=>WORKOUTS[k]).concat(Object.values(FOCUS_POOLS).flat(),RETIRED_SKULL_CRUSHER);}
 function getFocusExs(){return S.focus?FOCUS_POOLS[S.focus].slice(0,1):[];}
 function fmtVol(v){return v>=1000?(v/1000).toFixed(1)+'k':Math.round(v).toString();}
 function exLetterMap(){const m={};Object.keys(WORKOUTS).forEach(l=>WORKOUTS[l].forEach(e=>m[e.id]=l));return m;}
@@ -1961,7 +1967,7 @@ function renderBadges(){
 // ===================== LIBRARY =====================
 function renderLibrary(filter=''){
   const map=exLetterMap();
-  const all=getAllEx().filter(ex=>!filter||ex.name.toLowerCase().includes(filter)||ex.muscles.join(' ').toLowerCase().includes(filter));
+  const all=getAllEx().filter(ex=>ex.id!=='f-skull'&&(!filter||ex.name.toLowerCase().includes(filter)||ex.muscles.join(' ').toLowerCase().includes(filter)));
   document.getElementById('libraryList').innerHTML=all.map(ex=>`
     <div class="lib-item" onclick="showDetail('${ex.id}')">
       <div class="lib-muscle-dot"></div>
@@ -2063,7 +2069,7 @@ function customSet(exId,field,val){
 let swapModalExId=null;
 function showSwap(exId){
   swapModalExId=exId;
-  const all=getAllEx().filter(e=>e.id!==exId);
+  const all=getAllEx().filter(e=>e.id!==exId&&e.id!=='f-skull');
   const current=getAllEx().find(e=>e.id===exId);
   const grouped={};
   all.forEach(e=>{
