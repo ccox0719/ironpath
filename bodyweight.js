@@ -61,7 +61,23 @@
     }
     return level;
   }
-  function matchesPlan(w,o){const p=w.options;return p && ['duration','focus','intensity','environment','low','rest'].every(k=>p[k]===o[k]);}
+  function matchesPlan(w,o){const p=w.options;return p && !p.preset && ['duration','focus','intensity','environment','low','rest'].every(k=>p[k]===o[k]);}
+  const officeCircuit = [
+    ['squat',20,0], ['push',15,0], ['lunge',10,0], ['calf',25,0],
+    ['prone-w',15,0], ['plank',0,45], ['wall-sit',0,45]
+  ];
+  function makeOfficeCircuit(rounds=2) {
+    rounds=rounds===3?3:2;
+    const pace=2.4, count=rounds*officeCircuit.length;
+    const slots=Array.from({length:count},(_,i)=>{
+      const [id,reps,seconds]=officeCircuit[i%officeCircuit.length];
+      const roundEnd=(i+1)%officeCircuit.length===0;
+      return {id,reps,seconds,round:Math.floor(i/officeCircuit.length)+1,roundEnd,
+        rest:i===count-1?0:roundEnd?60:15,
+        estimate:seconds||Math.ceil(reps*pace*(byId[id].sides?2:1))};
+    });
+    return {slots,rounds,level:0,estimate:slots.reduce((n,s)=>n+s.estimate+s.rest,0),pace};
+  }
   function generate(o,level=0) {
     const budget=o.duration*60;
     const targetRest=level===6?Math.max(15,o.rest-15):o.rest;
@@ -127,7 +143,7 @@
     return {slots,rounds,level,estimate:slots.reduce((n,s)=>n+s.rest+s.estimate,0),pace};
   }
   if(typeof module==='object'&&module.exports){
-    module.exports={generate,exercises,durations,rests,focusName,environments,eligible};
+    module.exports={generate,exercises,durations,rests,focusName,environments,eligible,makeOfficeCircuit};
     return;
   }
   // Reuse the strength library's muscle tags for identical equipment-free moves,
@@ -171,7 +187,7 @@
   }
   let run=null, dialog=null, launcher=null, loop=0, wake=null, wakePending=false, audio=null, beepAt='';
   function unlockAudio(){
-    if(!opts().sound)return;
+    if(!(run?.o.sound??opts().sound))return;
     const AC=window.AudioContext||window.webkitAudioContext;
     if(AC){try{audio ||= new AC();audio.resume().catch(()=>{});}catch{}}
   }
@@ -221,6 +237,9 @@
   function setup(){
     const o=opts();
     dialog.innerHTML='<div class="ba-head"><span>NO EQUIPMENT</span>'+button('baClose','Close')+'</div><h2>Bodyweight Anywhere</h2><p>No gym. No equipment. No excuses.</p>'+
+      '<div class="ba-plan"><strong>Original Office Circuit</strong><p>Seven no-jump moves, including three floor exercises. Rest 15 seconds between moves and 60 seconds between rounds.</p>'+
+      field('Rounds','baOfficeRounds',choices(['2 rounds','3 rounds'],[2,3],2))+
+      button('baOfficeStart','Start Office Circuit',true)+'</div><h3>Build a custom workout</h3>'+
       '<div class="ba-fields">'+field('Duration','baDuration',choices(durations.map(n=>n+' min'),durations,o.duration))+
       field('Focus','baFocus',choices(Object.values(focusName),Object.keys(focusName),o.focus))+
       field('Intensity','baIntensity',choices(difficulty,[0,1,2],o.intensity))+
@@ -247,15 +266,24 @@
     ['baDuration','baFocus','baIntensity','baEnv','baRest','baLow'].forEach(id=>$(id).onchange=refresh);
     refresh();
     listen('baClose',close);
+    listen('baOfficeStart',()=>{
+      const plan=makeOfficeCircuit(+$('baOfficeRounds').value);
+      const o={...defaults,preset:'office-circuit',duration:Math.ceil(plan.estimate/60),
+        sound:$('baSound').checked,haptic:$('baHaptic').checked};
+      startPlan(plan,o);
+    });
     listen('baStart',()=>{
       const o={...readSetup(),progress:!!$('baProgress')?.checked};
-      S.bodyweightOptions=o;save();unlockAudio();
-      const plan=generate(o,tier(o));
-      run={...plan,o,i:0,phase:'active',start:Date.now(),pausedTotal:0,paused:0,done:[],skipped:0,deadline:0,span:0};
-      begin(run.start);
-      acquireWake();
-      startLoop();
+      S.bodyweightOptions=o;save();
+      startPlan(generate(o,tier(o)),o);
     });
+  }
+  function startPlan(plan,o){
+    run={...plan,o,i:0,phase:'active',start:Date.now(),pausedTotal:0,paused:0,done:[],skipped:0,deadline:0,span:0};
+    unlockAudio();
+    begin(run.start);
+    acquireWake();
+    startLoop();
   }
   function begin(at){
     run.phase='active';
@@ -395,7 +423,7 @@
     const month=new Date();month.setDate(1);month.setHours(0,0,0,0);
     const recent=all.filter(w=>w.ts>=+month);
     card.innerHTML='<div class="section-label">Bodyweight history</div><p>'+recent.length+' this month · '+recent.reduce((n,w)=>n+w.totalReps,0)+' reps · '+Math.round(recent.reduce((n,w)=>n+w.durationSecs,0)/60)+' min</p>'+
-      all.slice(-8).reverse().map(w=>'<div class="ba-history-row"><strong>'+(Object.hasOwn(focusName,w.options.focus)?focusName[w.options.focus]:'Full Body')+' · '+(environments.includes(w.options.environment)?w.options.environment:'Other')+'</strong><span>'+new Date(w.ts).toLocaleDateString()+' · '+clock(w.durationSecs*1000)+' · '+w.totalReps+' reps · '+w.rounds+' rounds</span></div>').join('');
+      all.slice(-8).reverse().map(w=>'<div class="ba-history-row"><strong>'+(w.options.preset==='office-circuit'?'Original Office Circuit':(Object.hasOwn(focusName,w.options.focus)?focusName[w.options.focus]:'Full Body')+' · '+(environments.includes(w.options.environment)?w.options.environment:'Other'))+'</strong><span>'+new Date(w.ts).toLocaleDateString()+' · '+clock(w.durationSecs*1000)+' · '+w.totalReps+' reps · '+w.rounds+' rounds</span></div>').join('');
   }
   document.querySelectorAll('[data-bodyweight]').forEach(b=>b.addEventListener('click',open));
   $('baDialog').addEventListener('pointerdown',()=>{if(run&&!run.over&&audio?.state!=='running')unlockAudio();});
