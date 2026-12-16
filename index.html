@@ -388,6 +388,9 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
         <div class="stat-card"><div class="stat-num gold" id="weeksLabel">0</div><div class="stat-label">Weeks Active</div></div>
       </div>
 
+      <button type="button" class="card ba-entry" onclick="openUpperBlock()">
+        <span><strong>12-Week Upper-Body Block</strong><small>Back, shoulders &amp; upper chest · includes leg day</small></span><span aria-hidden="true">›</span>
+      </button>
       <button class="quick-btn" onclick="startWorkout()">
         <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
         START TODAY'S WORKOUT
@@ -412,6 +415,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
 
     <!-- WORKOUTS -->
     <div id="page-workouts" class="page">
+      <section class="card" style="padding:14px;margin-bottom:12px" id="upperBlock" aria-label="12-week upper-body block"></section>
       <button type="button" class="card ba-entry" data-bodyweight>
         <span><strong>Bodyweight Anywhere</strong><small>No gym. No equipment. No excuses.</small></span>
         <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
@@ -1153,7 +1157,7 @@ function setMode(m,el){
 }
 
 // ===================== HELPERS =====================
-function getAllEx(){return Object.keys(WORKOUTS).flatMap(k=>WORKOUTS[k]).concat(Object.values(FOCUS_POOLS).flat(),RETIRED_SKULL_CRUSHER);}
+function getAllEx(){return Object.keys(WORKOUTS).flatMap(k=>WORKOUTS[k]).concat(Object.values(FOCUS_POOLS).flat(),RETIRED_SKULL_CRUSHER,BLOCK_EXTRAS);}
 function getFocusExs(){return S.focus?FOCUS_POOLS[S.focus].slice(0,1):[];}
 function fmtVol(v){return v>=1000?(v/1000).toFixed(1)+'k':Math.round(v).toString();}
 function exLetterMap(){const m={};Object.keys(WORKOUTS).forEach(l=>WORKOUTS[l].forEach(e=>m[e.id]=l));return m;}
@@ -1293,6 +1297,7 @@ function init(){
   currentWorkoutLetter=S.nextWorkout;
   document.querySelectorAll('#page-workouts .w-tab').forEach(t=>t.classList.toggle('active',t.textContent.trim()===S.nextWorkout));
   renderExerciseList(S.nextWorkout);
+  renderUpperBlock();
   renderLibrary();
 }
 
@@ -1512,6 +1517,54 @@ function rotateWorkoutExercises(letter,exercises){
   return exercises.slice(offset).concat(exercises.slice(0,offset));
 }
 // ===================== CIRCUIT SESSION (b9) =====================
+const UPPER_BLOCK={
+  A:{name:'Back width & upper chest',rows:[['vertical-pull',4,'6-12',120],['incline-press',4,'8-12',120],['db-row',3,'10-12 per side',120],['lat-raise',3,'12-20',30],['hammer-curl',2,'10-12',30],['reverse-crunch',3,'15',30]]},
+  B:{name:'Back thickness & shoulders',rows:[['chest-row',4,'8-12',120],['seated-press',3,'8-12',90],['f-rear-fly',3,'12-15',30],['lat-raise',3,'12-20',30],['face-pull',3,'15-20',30],['hollow-hold',3,'30 sec',30,30]]},
+  C:{name:'Chest & V-taper',rows:[['incline-press',4,'8-12',120],['vertical-pull',4,'6-12',120],['elevated-pushup',3,'10-15',30],['lat-raise',3,'12-20',30],['f-pullover',3,'10-15',30],['f-rear-fly',3,'12-15',30]]}
+};
+const BLOCK_EXTRAS=[
+  {id:'pull-up',name:'Pull-up',muscles:['Lats','Upper Back','Biceps'],instructions:'Use a secure bar. Pull your chest up as you drive your elbows down. Control the descent.'},
+  {id:'reverse-crunch',name:'Reverse Crunch',muscles:['Core'],instructions:'Lie on your back with knees bent. Curl your pelvis up gently, then lower without swinging.'},
+  {id:'hollow-hold',name:'Hollow Body Hold',muscles:['Core'],instructions:'Keep your lower back in contact with the floor. Bend knees or bring arms to your sides if needed.'},
+  {id:'elevated-pushup',name:'Feet-Elevated Push-Up',muscles:['Chest','Shoulders','Triceps'],instructions:'Set your feet on a stable bench. Keep your body straight and lower under control. Use a regular push-up if needed.'}
+].map(e=>({...e,sets:e.id==='pull-up'?4:3,reps:({'pull-up':'6-12','reverse-crunch':'15','hollow-hold':'30 sec','elevated-pushup':'10-15'})[e.id],video:'https://www.youtube.com/results?search_query='+encodeURIComponent(e.name+' proper form'),tips:[],mistakes:[]}));
+function blockPhase(week){
+  if(week<=3)return ['Foundation','Establish loads and clean form. Leave 2–3 reps in reserve.'];
+  if(week<=6)return ['Growth','When all sets reach the top of the rep range with clean form, increase the load slightly.'];
+  if(week===7)return ['Recovery','Do approximately half the usual working sets. Keep them comfortably shy of failure.'];
+  return ['Progressive overload','Resume normal sets. Add reps or load as form and recovery allow.'];
+}
+function blockCircuits(day,week,pull){
+  const deload=n=>week===7?Math.ceil(n/2):n;
+  if(day==='Legs')return WORKOUTS.C.map(e=>({exs:[{...e,sets:deload(e.sets),workRest:e.rest||90,workSecs:60}],rounds:deload(e.sets)}));
+  return UPPER_BLOCK[day].rows.map(([id,sets,reps,workRest,workSecs=60])=>{
+    const resolved=id==='vertical-pull'?(pull==='bar'?'pull-up':'band-lat-pulldown'):id;
+    const e=getAllEx().find(e=>e.id===resolved);
+    return {exs:[{...e,sets:deload(sets),reps,workRest:resolved==='band-lat-pulldown'?90:workRest,workSecs}],rounds:deload(sets)};
+  });
+}
+function openUpperBlock(){
+  switchTab('workouts',Array.from(document.querySelectorAll('.tab')).find(t=>(t.getAttribute('onclick')||'').includes("'workouts'"))||document.querySelector('.tab'));
+  document.getElementById('upperBlock').scrollIntoView({block:'start'});
+}
+function renderUpperBlock(){
+  const card=document.getElementById('upperBlock');
+  const week=Number(S.upperStrengthWeek)||1, pull=S.upperStrengthPull==='bar'?'bar':'band';
+  const [phase,cue]=blockPhase(week);
+  card.innerHTML='<h2>12-Week Upper-Body Block</h2><p>Mon A · Tue Legs · Wed B · Thu Rest · Fri C · Sat Optional · Sun Rest</p>'+
+    '<label>Week <select id="upperWeek">'+Array.from({length:12},(_,i)=>'<option value="'+(i+1)+'"'+(week===i+1?' selected':'')+'>'+(i+1)+'</option>').join('')+'</select></label> '+
+    '<label>Vertical pull <select id="upperPull"><option value="band">Band pulldowns</option><option value="bar"'+(pull==='bar'?' selected':'')+'>Pull-ups</option></select></label>'+
+    '<p><strong>'+phase+'</strong> · '+cue+'</p><p>Saturday is optional. Keep it easy if you need recovery.</p>'+
+    ['A','Legs','B','C'].map(day=>'<details><summary>'+day+' · '+(UPPER_BLOCK[day]?.name||'Legs + core')+'</summary><ul>'+
+      blockCircuits(day,week,pull).map(c=>'<li>'+c.exs[0].name+' · '+c.rounds+' × '+getReps(c.exs[0])+'</li>').join('')+
+      '</ul><button type="button" class="quick-btn" onclick="startUpperDay(\''+day+'\')">START '+day.toUpperCase()+'</button></details>').join('');
+  document.getElementById('upperWeek').onchange=e=>{S.upperStrengthWeek=Number(e.target.value);save();renderUpperBlock();};
+  document.getElementById('upperPull').onchange=e=>{S.upperStrengthPull=e.target.value;save();renderUpperBlock();};
+}
+function startUpperDay(day){
+  if(day!=='Legs'&&!Object.hasOwn(UPPER_BLOCK,day))return;
+  startWorkout(day==='Legs'?'C':day,{day,week:Number(S.upperStrengthWeek)||1,pull:S.upperStrengthPull});
+}
 const CIRCUITS={
   A:[['db-bench','lat-raise'],['seated-press','band-pushdown'],['incline-press']],
   B:[['db-row','face-pull'],['band-lat-pulldown','hammer-curl'],['chest-row','band-pull-apart']],
@@ -1555,10 +1608,26 @@ function buildCircuits(letter,rotate){
   }
   return circuits;
 }
-function startWorkout(forceLetter){
+let activeUpperBlock=null, upperWorkEnds=0;
+function refreshUpperWork(){
+  const clock=document.getElementById('upperWorkClock');
+  if(!clock)return;
+  if(restEndsAt){clock.textContent='';return;}
+  const left=Math.max(0,Math.ceil((upperWorkEnds-Date.now())/1000));
+  clock.textContent=left?'Work timer: '+left+' sec':'Finish when ready';
+}
+function startUpperWork(){
+  const at=cxCurrentIndex(), step=cxSteps[at];
+  if(!activeUpperBlock||!step)return;
+  upperWorkEnds=Date.now()+cxCircuits[step.ci].exs[step.ei].workSecs*1000;
+  refreshUpperWork();
+}
+function startWorkout(forceLetter,block=null){
   skipRest();
+  activeUpperBlock=block;
+  upperWorkEnds=0;
   activeLetter=['A','B','C'].includes(forceLetter)?forceLetter:S.nextWorkout;
-  cxCircuits=buildCircuits(activeLetter,true);
+  cxCircuits=block?blockCircuits(block.day,block.week,block.pull):buildCircuits(activeLetter,true);
   activeSessionExs=cxCircuits.flatMap(c=>c.exs);
   cxSteps=[];cxHistory=[];
   cxCircuits.forEach((c,ci)=>{
@@ -1566,8 +1635,9 @@ function startWorkout(forceLetter){
   });
   watchReminderShown=false;
   dismissWatchReminder();
-  document.getElementById('sessionTitle').textContent=`WORKOUT ${activeLetter} · ${WORKOUT_NAMES[activeLetter]||''}`;
+  document.getElementById('sessionTitle').textContent=block?'WEEK '+block.week+' · '+block.day+' · '+(UPPER_BLOCK[block.day]?.name||'Legs + core'):'WORKOUT '+activeLetter+' · '+(WORKOUT_NAMES[activeLetter]||'');
   renderCircuitSession();
+  startUpperWork();
   const fb=document.getElementById('finishBtn');
   if(fb)fb.classList.remove('ready');
   sessionStart=Date.now();
@@ -1576,6 +1646,7 @@ function startWorkout(forceLetter){
     const e=Math.floor((Date.now()-sessionStart)/1000);
     const clock=document.getElementById('sessionClock');
     if(clock)clock.textContent=`${Math.floor(e/60)}:${String(e%60).padStart(2,'0')}`;
+    refreshUpperWork();
   },1000);
   document.getElementById('sessionBody').scrollTop=0;
   document.getElementById('sessionOverlay').classList.add('active');
@@ -1599,9 +1670,10 @@ function renderCircuitSession(){
   if(step){
     const ex=exOf(step);const r=repParts(getReps(ex));const c=cxCircuits[step.ci];
     hero=`<button class="cx-now" id="cxNow" onclick="cxTapCurrent()">
-      <div class="cx-now-label">CIRCUIT ${step.ci+1} OF ${cxCircuits.length} · ROUND ${step.round} OF ${c.rounds}</div>
+      <div class="cx-now-label">${activeUpperBlock?'EXERCISE':'CIRCUIT'} ${step.ci+1} OF ${cxCircuits.length} · ${activeUpperBlock?'SET':'ROUND'} ${step.round} OF ${c.rounds}</div>
       <div class="cx-now-name">${ex.name}</div>
       <div class="cx-now-reps"><strong>${r.big}</strong><span>${r.small}</span></div>
+      ${activeUpperBlock?'<div id="upperWorkClock"></div>':''}
       <div class="cx-now-tap">TAP WHEN DONE ✓</div>
     </button>`;
   }else{
@@ -1655,8 +1727,10 @@ function cxMark(idx){
   if(anyLeft&&document.getElementById('togRest').classList.contains('on')){
     const next=cxSteps[cxCurrentIndex()];
     const ex=cxCircuits[next.ci].exs[next.ei];
-    showRestTimer(30,ex.name+' · '+getReps(ex));
-  }
+    const finished=cxCircuits[s.ci].exs[s.ei];
+    showRestTimer(activeUpperBlock?finished.workRest:30,ex.name+' · '+getReps(ex));
+    refreshUpperWork();
+  } else if(anyLeft)startUpperWork();
   document.getElementById('sessionBody').scrollTop=0;
   if(!anyLeft){
     if(navigator.vibrate)navigator.vibrate([60,80,60,80,120]);
@@ -1671,6 +1745,7 @@ function cxUndo(){
   skipRest();
   cxSteps[idx].done=false;
   renderCircuitSession();
+  startUpperWork();
 }
 
 const setCounts={};
@@ -1743,17 +1818,19 @@ function finishWorkout(){
   S.workouts.push({
     ts:Date.now(),
     workout:activeLetter,
+    ...(activeUpperBlock?{trainingBlock:{...activeUpperBlock}}:{}),
     volume:0,
-    exercises:completed.map(ex=>({id:ex.id,done:true})),
+    exercises:completed.map(ex=>({id:ex.id,done:true,...(activeUpperBlock?{prescribed:getReps(ex),setsCompleted:cxSteps.filter(s=>s.done&&cxCircuits[s.ci].exs[s.ei]===ex).length}:{})})),
     durationSecs:elapsed
   });
   S.totalWorkouts++;
   S.streak++;
-  S.workoutRotations=S.workoutRotations||{A:0,B:0,C:0};
-  S.workoutRotations[activeLetter]=(Number(S.workoutRotations[activeLetter]||0)+1)%Math.max(1,WORKOUTS[activeLetter].length);
-
-  const wOrder=['A','B','C'];
-  S.nextWorkout=wOrder[(wOrder.indexOf(activeLetter)+1)%wOrder.length];
+  if(!activeUpperBlock){
+    S.workoutRotations=S.workoutRotations||{A:0,B:0,C:0};
+    S.workoutRotations[activeLetter]=(Number(S.workoutRotations[activeLetter]||0)+1)%Math.max(1,WORKOUTS[activeLetter].length);
+    const wOrder=['A','B','C'];
+    S.nextWorkout=wOrder[(wOrder.indexOf(activeLetter)+1)%wOrder.length];
+  }
   save();
 
   dismissWatchReminder();
@@ -1804,9 +1881,11 @@ function skipRest(){
   restInt=null;
   if(restRaf)cancelAnimationFrame(restRaf);
   restRaf=0;
+  const wasResting=!!restEndsAt;
   restEndsAt=0;
   restLeft=0;
   document.getElementById('restOverlay').classList.remove('active');
+  if(wasResting)startUpperWork();
 }
 function syncRestAfterResume(){
   if(restEndsAt){
@@ -2006,7 +2085,7 @@ function exportCSV(){
       return;
     }
     const exNames=(w.exercises||[]).map(e=>(getAllEx().find(x=>x.id===e.id)?.name||e.id+' (retired)')+' [RIR '+(e.rir??'—')+']').join('; ');
-    csv+=`${new Date(w.ts).toLocaleDateString()},Strength ${w.workout},${Math.round((w.durationSecs||0)/60)},${Math.round(w.volume||0)},${w.fatigue??''},"${exNames}"\n`;
+    csv+=`${new Date(w.ts).toLocaleDateString()},${w.trainingBlock?'Block Week '+w.trainingBlock.week+' '+w.trainingBlock.day:'Strength '+w.workout},${Math.round((w.durationSecs||0)/60)},${Math.round(w.volume||0)},${w.fatigue??''},"${exNames}"\n`;
   });
   (S.conditioning||[]).forEach(c=>{csv+=`${new Date(c.ts).toLocaleDateString()},${c.type},${c.minutes||''},0,,\n`;});
   if(S.bodyweights.length){
