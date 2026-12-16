@@ -266,6 +266,11 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
 .cx-track i b{position:absolute;inset:0 auto 0 0;background:var(--orange);transition:width .25s}
 .cx-track i.done b{background:var(--green)}
 .cx-now{width:100%;border:none;border-radius:16px;background:linear-gradient(160deg,#f05a1a,#c8410b);color:#fff;padding:18px 18px 16px;text-align:left;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 10px 30px rgba(240,90,26,.25);transition:transform .12s;user-select:none;-webkit-user-select:none;font-family:inherit}
+.cx-now{min-height:clamp(230px,42dvh,380px);display:flex;flex-direction:column;justify-content:center}
+.cx-now .cx-now-tap{padding:22px 12px;font-size:28px;margin-top:22px;width:100%}
+.cx-sub{min-height:58px}
+.rest-next{max-width:90%;text-align:center;font-size:20px;color:var(--text);line-height:1.4}
+.rest-next small{display:block;color:var(--text2);font-size:12px;letter-spacing:2px;margin-bottom:6px}
 .cx-now:active{transform:scale(.98)}
 .cx-now::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.12),transparent 55%);pointer-events:none}
 .cx-now-label{font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:2.5px;opacity:.85}
@@ -320,7 +325,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
       <div class="icon-btn" onclick="showWarmupPanel()" title="Warm-up">
         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
       </div>
-      <div class="icon-btn" onclick="showRestTimer(90)" title="Rest Timer">
+      <div class="icon-btn" onclick="showRestTimer(Number(S.settings?.restSecs)||60)" title="Rest Timer">
         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
       </div>
     </div>
@@ -475,7 +480,7 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
       <div class="section-label">Preferences</div>
       <div class="card">
         <div class="settings-row">
-          <div><div class="settings-label">Auto Rest Timer</div><div class="settings-sub">Starts after each circuit round</div></div>
+          <div><div class="settings-label">Auto Rest Timer</div><div class="settings-sub">Starts after every completed set · 30 seconds</div></div>
           <div class="toggle on" id="togRest" onclick="this.classList.toggle('on')"></div>
         </div>
         <div class="settings-row ip-hide">
@@ -491,9 +496,9 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
           <div class="toggle on" id="togDeload" onclick="this.classList.toggle('on')"></div>
         </div>
         <div class="settings-row" style="border:none">
-          <div><div class="settings-label">Default Rest Time</div></div>
+          <div><div class="settings-label">Manual Rest Time</div></div>
           <select id="restSecs" onchange="setDefaultRest(this.value)" style="background:var(--card2);border:1px solid var(--border2);border-radius:6px;padding:6px 10px;color:var(--text);font-size:13px">
-            <option value="60">60s</option><option value="90" selected>90s</option><option value="120">120s</option><option value="180">180s</option>
+            <option value="60" selected>60s</option><option value="90">90s</option><option value="120">120s</option><option value="180">180s</option>
           </select>
         </div>
       </div>
@@ -584,9 +589,10 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
 <!-- REST TIMER -->
 <div class="rest-timer-overlay" id="restOverlay">
   <div class="rest-label">REST</div>
-  <div class="rest-big" id="restCount">90</div>
+  <div class="rest-big" id="restCount" role="timer">60</div>
   <div class="rest-label">SECONDS</div>
-  <div class="rest-skip" onclick="skipRest()">Skip →</div>
+  <div id="restNext" class="rest-next" hidden></div>
+  <button class="rest-skip" type="button" onclick="skipRest()">Skip rest →</button>
 </div>
 
 <!-- This card stays separate from the timer, so the countdown keeps running. -->
@@ -894,11 +900,7 @@ const FOCUS_POOLS={
      instructions:'Hold one dumbbell overhead with both hands. Lower behind your head by bending the elbows, then extend. Overhead position stretches the long head.',
      tips:['Elbows pointed forward, not flared','Deep stretch behind the head','Core tight to protect the back'],
      mistakes:['Elbows flaring wide','Arching the lower back','Cutting the stretch short']},
-    {id:'f-skull',name:'Dumbbell Skull Crusher',sets:2,reps:{bal:'10-12',mass:'8-10',cut:'12-15'},muscles:['Triceps'],
-     video:'https://www.youtube.com/results?search_query=dumbbell+skull+crusher+proper+form',
-     instructions:'Lie on the bench, dumbbells above your chest with a neutral grip. Bend at the elbows to lower toward your forehead, then extend back up.',
-     tips:['Only the forearms move — upper arms stay put','Neutral grip is easier on the elbows','Control the descent'],
-     mistakes:['Upper arms drifting back','Flaring elbows','Going too heavy and straining elbows']},
+
   ],
   quads:[
     {id:'f-heel-squat',name:'Heel-Elevated Goblet Squat',sets:2,reps:{bal:'12-15',mass:'8-10',cut:'15-20'},muscles:['Quads'],
@@ -973,6 +975,11 @@ const FOCUS_POOLS={
      mistakes:['Setting them down early','Slouching','Holding your breath']},
   ]
 };
+const RETIRED_SKULL_CRUSHER={id:'f-skull',name:'Dumbbell Skull Crusher',sets:2,reps:{bal:'10-12',mass:'8-10',cut:'12-15'},muscles:['Triceps'],
+     video:'https://www.youtube.com/results?search_query=dumbbell+skull+crusher+proper+form',
+     instructions:'Lie on the bench, dumbbells above your chest with a neutral grip. Bend at the elbows to lower toward your forehead, then extend back up.',
+     tips:['Only the forearms move — upper arms stay put','Neutral grip is easier on the elbows','Control the descent'],
+     mistakes:['Upper arms drifting back','Flaring elbows','Going too heavy and straining elbows']};
 const FOCUS_LABELS={reardelts:'Rear Delts',sidedelts:'Side Delts',upperchest:'Upper Chest',midchest:'Mid Chest',lats:'Lats / Width',upperback:'Upper Back',biceps:'Biceps',triceps:'Triceps',quads:'Quads',hamstrings:'Hamstrings',glutes:'Glutes',calves:'Calves',core:'Core / Abs',grip:'Grip / Forearms'};
 const FOCUS_GROUPS={'Shoulders':['reardelts','sidedelts'],'Chest':['upperchest','midchest'],'Back':['lats','upperback'],'Arms':['biceps','triceps'],'Legs':['quads','hamstrings','glutes','calves'],'Other':['core','grip']};
 const FOCUS_NOTES={reardelts:'Useful when extra shoulder-health work is a real priority.',sidedelts:'Adds a small amount of direct shoulder volume.',upperchest:'Adds targeted upper-chest work.',midchest:'Adds targeted chest work.',lats:'Adds vertical-pulling volume.',upperback:'Adds posture-focused upper-back work.',biceps:'Adds direct arm work beyond rows and pulldowns.',triceps:'Adds direct arm work beyond pressing.',quads:'Adds knee-dominant leg volume.',hamstrings:'Adds posterior-chain volume.',glutes:'Adds hip-extension volume.',calves:'Adds direct ankle and calf work.',core:'Adds rotational or lateral trunk work.',grip:'Adds extra grip work beyond the programmed carries.'};
@@ -1045,7 +1052,7 @@ let S = JSON.parse(localStorage.getItem('ironpath_v2')||'null') || {
   totalWorkouts:0,
   totalVolume:0,
   achievements:{},
-  settings:{restSecs:90,autoRest:true,overloadTips:true,deload:false}
+  settings:{restSecs:60,autoRest:true,overloadTips:true,deload:false}
 };
 
 S.mode='bal';
@@ -1058,6 +1065,11 @@ if(S.programVersion!=='simple-rotate-v1'){
   S.customProgram={};
   S.programVersion='simple-rotate-v1';
 }
+let replacedSkullCrusher=false;
+Object.values(S.customProgram).forEach(workout=>Object.values(workout||{}).forEach(override=>{
+  if(override?.swapId==='f-skull'){override.swapId='chest-row';replacedSkullCrusher=true;}
+}));
+if(replacedSkullCrusher)save();
 S.workoutRotations=S.workoutRotations||{A:0,B:0,C:0};
 ['A','B','C'].forEach(k=>{if(!Number.isFinite(Number(S.workoutRotations[k])))S.workoutRotations[k]=0;});
 if(!['A','B','C'].includes(S.nextWorkout))S.nextWorkout='A';
@@ -1134,10 +1146,6 @@ function setMode(m,el){
   document.querySelectorAll('.mode-tab').forEach(t=>t.classList.remove('active'));
   if(el)el.classList.add('active');
   document.getElementById('modeDesc').textContent=MODE_INFO[m].desc;
-  const sel=document.getElementById('restSecs');
-  if(sel){const opts=[...sel.options].map(o=>parseInt(o.value));
-    const target=MODE_INFO[m].rest;
-    sel.value=opts.reduce((a,b)=>Math.abs(b-target)<Math.abs(a-target)?b:a);}
   renderExerciseList(currentWorkoutLetter);
   if(document.getElementById('customizeView')&&document.getElementById('customizeView').innerHTML){
     showCustomize(currentCustomLetter,document.querySelector('[onclick*="showCustomize"]'));
@@ -1145,7 +1153,7 @@ function setMode(m,el){
 }
 
 // ===================== HELPERS =====================
-function getAllEx(){return Object.keys(WORKOUTS).flatMap(k=>WORKOUTS[k]).concat(Object.values(FOCUS_POOLS).flat());}
+function getAllEx(){return Object.keys(WORKOUTS).flatMap(k=>WORKOUTS[k]).concat(Object.values(FOCUS_POOLS).flat(),RETIRED_SKULL_CRUSHER);}
 function getFocusExs(){return S.focus?FOCUS_POOLS[S.focus].slice(0,1):[];}
 function fmtVol(v){return v>=1000?(v/1000).toFixed(1)+'k':Math.round(v).toString();}
 function exLetterMap(){const m={};Object.keys(WORKOUTS).forEach(l=>WORKOUTS[l].forEach(e=>m[e.id]=l));return m;}
@@ -1223,7 +1231,7 @@ function deloadAdvice(){
 // ===================== INIT =====================
 function init(){
   const restSelect=document.getElementById('restSecs');
-  if(restSelect)restSelect.value=String(Number(S.settings?.restSecs)||90);
+  if(restSelect)restSelect.value=String(Number(S.settings?.restSecs)||60);
   document.getElementById('todayDate').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
   document.getElementById('nextWorkoutLabel').textContent=S.nextWorkout;
   renderRecovery();
@@ -1548,6 +1556,7 @@ function buildCircuits(letter,rotate){
   return circuits;
 }
 function startWorkout(forceLetter){
+  skipRest();
   activeLetter=['A','B','C'].includes(forceLetter)?forceLetter:S.nextWorkout;
   cxCircuits=buildCircuits(activeLetter,true);
   activeSessionExs=cxCircuits.flatMap(c=>c.exs);
@@ -1570,6 +1579,7 @@ function startWorkout(forceLetter){
   },1000);
   document.getElementById('sessionBody').scrollTop=0;
   document.getElementById('sessionOverlay').classList.add('active');
+  showWatchReminder();
 }
 function cxCurrentIndex(){return cxSteps.findIndex(s=>!s.done);}
 function cxExSteps(ci,ei){return cxSteps.filter(s=>s.ci===ci&&s.ei===ei);}
@@ -1603,7 +1613,7 @@ function renderCircuitSession(){
   }
   const nextTxt=next?(()=>{const ex=exOf(next);const r=repParts(getReps(ex));
     const lbl=next.ci!==step.ci?'Next circuit':(next.round!==step.round?'Next round':'Up next');
-    return `${lbl}: <b>${ex.name}</b> · ${r.big}`;})():(step?'Last one — finish strong':'');
+    return `${lbl}: <b>${ex.name}</b> · ${r.big} ${r.small}`;})():(step?'Last one — finish strong':'');
   const sub=`<div class="cx-sub"><div>${nextTxt}</div><div class="cx-links">
       ${step?`<button class="cx-link" onclick="showDetail('${exOf(step).id}')">HOW TO</button>`:''}
       <button class="cx-link" onclick="cxUndo()" ${cxHistory.length?'':'disabled'}>UNDO</button></div></div>`;
@@ -1631,24 +1641,23 @@ function renderCircuitSession(){
   if(fb)fb.classList.toggle('ready',!step);
 }
 function cxMark(idx){
-  if(idx<0||cxSteps[idx].done)return;
+  if(restEndsAt||idx<0||cxSteps[idx].done)return;
   const s=cxSteps[idx];
   s.done=true;
   cxHistory.push(idx);
   if(navigator.vibrate)navigator.vibrate(25);
-  showWatchReminder();
   const roundDone=cxSteps.filter(x=>x.ci===s.ci&&x.round===s.round).every(x=>x.done);
   const anyLeft=cxSteps.some(x=>!x.done);
   renderCircuitSession();
   const now=document.getElementById('cxNow');
   if(now){now.classList.remove('bump');void now.offsetWidth;now.classList.add('bump');}
-  if(roundDone&&anyLeft){
-    if(navigator.vibrate)navigator.vibrate([40,60,40]);
-    if(document.getElementById('togRest').classList.contains('on')){
-      const c=cxCircuits[s.ci];
-      showRestTimer(Math.max(...c.exs.map(ex=>getRestTime(ex.slotId,activeLetter))));
-    }
+  if(roundDone&&anyLeft&&navigator.vibrate)navigator.vibrate([40,60,40]);
+  if(anyLeft&&document.getElementById('togRest').classList.contains('on')){
+    const next=cxSteps[cxCurrentIndex()];
+    const ex=cxCircuits[next.ci].exs[next.ei];
+    showRestTimer(30,ex.name+' · '+getReps(ex));
   }
+  document.getElementById('sessionBody').scrollTop=0;
   if(!anyLeft){
     if(navigator.vibrate)navigator.vibrate([60,80,60,80,120]);
     document.getElementById('sessionBody').scrollTop=0;
@@ -1659,6 +1668,7 @@ function cxTapExercise(ci,ei){cxMark(cxSteps.findIndex(s=>s.ci===ci&&s.ei===ei&&
 function cxUndo(){
   const idx=cxHistory.pop();
   if(idx===undefined)return;
+  skipRest();
   cxSteps[idx].done=false;
   renderCircuitSession();
 }
@@ -1717,12 +1727,14 @@ function checkAllGroupsDone(){
 function closeSession(){
   if(confirm('End workout early? Progress will not be saved.')){
     clearInterval(sessionInt);
+    skipRest();
     dismissWatchReminder();
     document.getElementById('sessionOverlay').classList.remove('active');
   }
 }
 
 function finishWorkout(){
+  skipRest();
   const elapsed=Math.floor((Date.now()-sessionStart)/1000);
   const mins=Math.floor(elapsed/60);
   clearInterval(sessionInt);
@@ -1765,15 +1777,19 @@ function updateRestTimer(){
   restLeft=Math.max(0,Math.ceil((restEndsAt-Date.now())/1000));
   const count=document.getElementById('restCount');
   if(count)count.textContent=restLeft;
-  if(restLeft<=0){skipRest();return;}
+  if(restLeft<=0){skipRest();if(navigator.vibrate)navigator.vibrate([100,70,100]);return;}
 }
 function restFrame(){
   if(!restEndsAt)return;
   updateRestTimer();
   if(restEndsAt)restRaf=requestAnimationFrame(restFrame);
 }
-function showRestTimer(secs){
-  const safeSecs=Math.max(1,Number(secs)||90);
+function showRestTimer(secs,nextLabel){
+  const safeSecs=Math.max(1,Number(secs)||60);
+  const preview=document.getElementById('restNext');
+  preview.hidden=!nextLabel;
+  preview.replaceChildren();
+  if(nextLabel){const label=document.createElement('small');label.textContent='ON DECK';preview.append(label,document.createTextNode(nextLabel));}
   clearInterval(restInt);
   if(restRaf)cancelAnimationFrame(restRaf);
   restEndsAt=Date.now()+(safeSecs*1000);
@@ -1781,6 +1797,7 @@ function showRestTimer(secs){
   document.getElementById('restCount').textContent=restLeft;
   document.getElementById('restOverlay').classList.add('active');
   restRaf=requestAnimationFrame(restFrame);
+  restInt=setInterval(updateRestTimer,250);
 }
 function skipRest(){
   clearInterval(restInt);
@@ -1848,7 +1865,7 @@ function applyCustom(ex,letter){
 }
 
 function setDefaultRest(value){
-  const secs=Math.max(30,Number(value)||90);
+  const secs=Math.max(30,Number(value)||60);
   S.settings=S.settings||{};
   S.settings.restSecs=secs;
   save();
@@ -1858,7 +1875,7 @@ function getRestTime(exId,letter){
   if(custom?.rest)return parseInt(custom.rest);
   const selected=Number(document.getElementById('restSecs')?.value);
   const saved=Number(S.settings?.restSecs);
-  return selected||saved||90;
+  return selected||saved||60;
 }
 function getExerciseForSession(exId,letter){
   if(!exId)return null;
@@ -1950,7 +1967,7 @@ function renderBadges(){
 // ===================== LIBRARY =====================
 function renderLibrary(filter=''){
   const map=exLetterMap();
-  const all=getAllEx().filter(ex=>!filter||ex.name.toLowerCase().includes(filter)||ex.muscles.join(' ').toLowerCase().includes(filter));
+  const all=getAllEx().filter(ex=>ex.id!=='f-skull'&&(!filter||ex.name.toLowerCase().includes(filter)||ex.muscles.join(' ').toLowerCase().includes(filter)));
   document.getElementById('libraryList').innerHTML=all.map(ex=>`
     <div class="lib-item" onclick="showDetail('${ex.id}')">
       <div class="lib-muscle-dot"></div>
@@ -2052,7 +2069,7 @@ function customSet(exId,field,val){
 let swapModalExId=null;
 function showSwap(exId){
   swapModalExId=exId;
-  const all=getAllEx().filter(e=>e.id!==exId);
+  const all=getAllEx().filter(e=>e.id!==exId&&e.id!=='f-skull');
   const current=getAllEx().find(e=>e.id===exId);
   const grouped={};
   all.forEach(e=>{
