@@ -988,13 +988,13 @@ const FOCUS_LABELS={reardelts:'Rear Delts',sidedelts:'Side Delts',upperchest:'Up
 const FOCUS_GROUPS={'Shoulders':['reardelts','sidedelts'],'Chest':['upperchest','midchest'],'Back':['lats','upperback'],'Arms':['biceps','triceps'],'Legs':['quads','hamstrings','glutes','calves'],'Other':['core','grip']};
 const FOCUS_NOTES={reardelts:'Useful when extra shoulder-health work is a real priority.',sidedelts:'Adds a small amount of direct shoulder volume.',upperchest:'Adds targeted upper-chest work.',midchest:'Adds targeted chest work.',lats:'Adds vertical-pulling volume.',upperback:'Adds posture-focused upper-back work.',biceps:'Adds direct arm work beyond rows and pulldowns.',triceps:'Adds direct arm work beyond pressing.',quads:'Adds knee-dominant leg volume.',hamstrings:'Adds posterior-chain volume.',glutes:'Adds hip-extension volume.',calves:'Adds direct ankle and calf work.',core:'Adds rotational or lateral trunk work.',grip:'Adds extra grip work beyond the programmed carries.'};
 const PAIRS={
-  A:[['db-bench'],['seated-press'],['incline-press','lat-raise'],['band-pushdown']],
-  B:[['db-row','face-pull'],['band-lat-pulldown','hammer-curl'],['chest-row','band-pull-apart']],
-  C:[['goblet-squat','dead-bug'],['rdl','band-pallof'],['bss','band-leg-curl']]
+  A:[['db-bench'],['landmine-single-arm-press'],['incline-press','lat-raise'],['band-pushdown']],
+  B:[['db-row','face-pull'],['band-lat-pulldown','hammer-curl'],['landmine-t-bar-row','band-pull-apart']],
+  C:[['landmine-squat','dead-bug'],['rdl','landmine-rotations'],['landmine-reverse-lunge','band-leg-curl']]
 };
 
 
-// Landmine options are opt-in library and swap entries, not default workouts.
+// Landmine library and default workout options.
 const LANDMINE_EXERCISES=[
   {"id":"landmine-single-arm-press","name":"Landmine Single-Arm Press","category":"press","equipment":"Landmine","sets":3,"reps":"8-12 each side","rest":90,"movement":"incline push","muscles":["Shoulders","Upper Chest","Triceps"],"load":["Shoulders","Upper Chest","Triceps"],"video":"https://www.youtube.com/results?search_query=landmine%20Single-Arm%20Press%20proper%20form","instructions":"Stand facing the anchor in a staggered stance. Hold the sleeve at one shoulder and press up and forward along the bar arc. Lower slowly.","tips":["Brace your ribs and glutes","Reach naturally at the top"],"mistakes":["Leaning back","Twisting toward the weight"]},
   {"id":"landmine-half-kneeling-press","name":"Landmine Half-Kneeling Press","category":"press","equipment":"Landmine","sets":3,"reps":"8-12 each side","rest":90,"movement":"incline push","muscles":["Shoulders","Upper Chest","Triceps","Core"],"load":["Shoulders","Upper Chest","Triceps","Core"],"video":"https://www.youtube.com/results?search_query=landmine%20Half-Kneeling%20Press%20proper%20form","instructions":"Kneel on the same-side knee as your pressing arm, with the other foot forward. Press the sleeve up and forward from your shoulder.","tips":["Pad the down knee","Keep hips square"],"mistakes":["Arching your back","Rocking forward"]},
@@ -1022,6 +1022,22 @@ const LANDMINE_EXERCISES=[
   {"id":"landmine-push-press","name":"Landmine Push Press","category":"press","equipment":"Landmine","sets":3,"reps":"6-10 each side","rest":90,"movement":"vertical push","muscles":["Shoulders","Triceps","Quads","Glutes"],"load":["Shoulders","Triceps","Quads","Glutes"],"video":"https://www.youtube.com/results?search_query=landmine%20Push%20Press%20proper%20form","instructions":"Hold the sleeve at one shoulder. Dip slightly at the knees and hips, drive up through your legs and finish with a controlled press.","tips":["Keep the dip shallow","Reset between reps"],"mistakes":["Leaning back","Losing the bar on the return"]},
   {"id":"landmine-reverse-lunge-to-press","name":"Landmine Reverse Lunge to Press","category":"press","equipment":"Landmine","sets":3,"reps":"8-10 each side","rest":90,"movement":"full body","muscles":["Quads","Glutes","Shoulders","Triceps","Core"],"load":["Quads","Glutes","Shoulders","Triceps","Core"],"video":"https://www.youtube.com/results?search_query=landmine%20Reverse%20Lunge%20to%20Press%20proper%20form","instructions":"Hold the sleeve at one shoulder or with both hands at your chest. Step back into a reverse lunge, stand, then press forward and up. Lower before the next lunge.","tips":["Stabilize before pressing","Use a light load"],"mistakes":["Pressing while off balance","Rushing the lunge"]}
 ];
+// Replace selected default slots without changing history identifiers.
+const DEFAULT_LANDMINE_SWAPS={
+  A:{'seated-press':'landmine-single-arm-press'},
+  B:{'chest-row':'landmine-t-bar-row'},
+  C:{'goblet-squat':'landmine-squat','bss':'landmine-reverse-lunge','band-pallof':'landmine-rotations'}
+};
+const FORMER_DEFAULTS=[];
+Object.entries(DEFAULT_LANDMINE_SWAPS).forEach(([letter,swaps])=>{
+  WORKOUTS[letter]=WORKOUTS[letter].map(ex=>{
+    const id=swaps[ex.id];
+    if(!id)return ex;
+    FORMER_DEFAULTS.push(ex);
+    const replacement=LANDMINE_EXERCISES.find(e=>e.id===id);
+    return {...replacement,sets:ex.sets};
+  });
+});
 const EX_CATEGORIES={
   ...Object.fromEntries(LANDMINE_EXERCISES.map(e=>[e.id,e.category])),
   // Pressing: horizontal and vertical
@@ -1098,11 +1114,24 @@ if(S.programVersion!=='simple-rotate-v1'){
   S.customProgram={};
   S.programVersion='simple-rotate-v1';
 }
-let replacedSkullCrusher=false;
+// Migrate custom slot settings to their replacement exercises, retaining saved data.
+let migratedLandmineSettings=false;
+Object.entries(DEFAULT_LANDMINE_SWAPS).forEach(([letter,swaps])=>{
+  const custom=S.customProgram[letter];
+  if(!custom)return;
+  Object.entries(swaps).forEach(([oldId,newId])=>{
+    if(!Object.hasOwn(custom,oldId))return;
+    if(!Object.hasOwn(custom,newId))custom[newId]=custom[oldId];
+    delete custom[oldId];
+    migratedLandmineSettings=true;
+  });
+});
 Object.values(S.customProgram).forEach(workout=>Object.values(workout||{}).forEach(override=>{
-  if(override?.swapId==='f-skull'){override.swapId='chest-row';replacedSkullCrusher=true;}
+  if(override?.swapId==='f-skull'||override?.swapId==='chest-row'){
+    override.swapId='landmine-t-bar-row';migratedLandmineSettings=true;
+  }
 }));
-if(replacedSkullCrusher)save();
+if(migratedLandmineSettings)save();
 S.workoutRotations=S.workoutRotations||{A:0,B:0,C:0};
 ['A','B','C'].forEach(k=>{if(!Number.isFinite(Number(S.workoutRotations[k])))S.workoutRotations[k]=0;});
 if(!['A','B','C'].includes(S.nextWorkout))S.nextWorkout='A';
@@ -1186,7 +1215,7 @@ function setMode(m,el){
 }
 
 // ===================== HELPERS =====================
-function getAllEx(){return Object.keys(WORKOUTS).flatMap(k=>WORKOUTS[k]).concat(Object.values(FOCUS_POOLS).flat(),RETIRED_SKULL_CRUSHER,BLOCK_EXTRAS,LANDMINE_EXERCISES);}
+function getAllEx(){const all=Object.values(WORKOUTS).flat().concat(Object.values(FOCUS_POOLS).flat(),RETIRED_SKULL_CRUSHER,BLOCK_EXTRAS,LANDMINE_EXERCISES,FORMER_DEFAULTS);return [...new Map(all.reverse().map(e=>[e.id,e])).values()].reverse();}
 function getFocusExs(){return S.focus?FOCUS_POOLS[S.focus].slice(0,1):[];}
 function fmtVol(v){return v>=1000?(v/1000).toFixed(1)+'k':Math.round(v).toString();}
 function exLetterMap(){const m={};Object.keys(WORKOUTS).forEach(l=>WORKOUTS[l].forEach(e=>m[e.id]=l));return m;}
@@ -1547,9 +1576,9 @@ function rotateWorkoutExercises(letter,exercises){
 }
 // ===================== CIRCUIT SESSION (b9) =====================
 const UPPER_BLOCK={
-  A:{name:'Back width & upper chest',rows:[['vertical-pull',4,'6-12',120],['incline-press',4,'8-12',120],['db-row',3,'10-12 per side',120],['lat-raise',3,'12-20',30],['hammer-curl',2,'10-12',30],['reverse-crunch',3,'15',30]]},
-  B:{name:'Back thickness & shoulders',rows:[['chest-row',4,'8-12',120],['seated-press',3,'8-12',90],['f-rear-fly',3,'12-15',30],['lat-raise',3,'12-20',30],['face-pull',3,'15-20',30],['hollow-hold',3,'30 sec',30,30]]},
-  C:{name:'Chest & V-taper',rows:[['incline-press',4,'8-12',120],['vertical-pull',4,'6-12',120],['elevated-pushup',3,'10-15',30],['lat-raise',3,'12-20',30],['f-pullover',3,'10-15',30],['f-rear-fly',3,'12-15',30]]}
+  A:{name:'Back width & upper chest',rows:[['vertical-pull',4,'6-12',120],['incline-press',4,'8-12',120],['landmine-meadows-row',3,'10-12 each side',120],['lat-raise',3,'12-20',30],['hammer-curl',2,'10-12',30],['reverse-crunch',3,'15',30]]},
+  B:{name:'Back thickness & shoulders',rows:[['landmine-t-bar-row',4,'8-12',120],['landmine-single-arm-press',3,'8-12 each side',90],['f-rear-fly',3,'12-15',30],['lat-raise',3,'12-20',30],['band-pushdown',3,'12-15',30],['hollow-hold',3,'30 sec',30,30]]},
+  C:{name:'Chest & V-taper',rows:[['db-bench',4,'8-12',120],['vertical-pull',4,'6-12',120],['landmine-squeeze-press',3,'10-15',60],['lat-raise',3,'12-20',30],['landmine-hammer-curl',3,'10-12 each side',60],['face-pull',3,'15-20',30]]}
 };
 const BLOCK_EXTRAS=[
   {id:'pull-up',name:'Pull-up',muscles:['Lats','Upper Back','Biceps'],instructions:'Use a secure bar. Pull your chest up as you drive your elbows down. Control the descent.'},
@@ -1595,9 +1624,9 @@ function startUpperDay(day){
   startWorkout(day==='Legs'?'C':day,{day,week:Number(S.upperStrengthWeek)||1,pull:S.upperStrengthPull});
 }
 const CIRCUITS={
-  A:[['db-bench','lat-raise'],['seated-press','band-pushdown'],['incline-press']],
-  B:[['db-row','face-pull'],['band-lat-pulldown','hammer-curl'],['chest-row','band-pull-apart']],
-  C:[['goblet-squat','dead-bug'],['rdl','band-pallof'],['bss','band-leg-curl']]
+  A:[['db-bench','lat-raise'],['landmine-single-arm-press','band-pushdown'],['incline-press']],
+  B:[['db-row','face-pull'],['band-lat-pulldown','hammer-curl'],['landmine-t-bar-row','band-pull-apart']],
+  C:[['landmine-squat','dead-bug'],['rdl','landmine-rotations'],['landmine-reverse-lunge','band-leg-curl']]
 };
 let cxCircuits=[],cxSteps=[],cxHistory=[];
 
@@ -2075,7 +2104,7 @@ function renderBadges(){
 // ===================== LIBRARY =====================
 function renderLibrary(filter=''){
   const map=exLetterMap();
-  const all=getAllEx().filter(ex=>ex.id!=='f-skull'&&(!filter||ex.name.toLowerCase().includes(filter)||ex.muscles.join(' ').toLowerCase().includes(filter)||(ex.equipment||'').toLowerCase().includes(filter)));
+  const all=getAllEx().filter(ex=>ex.id!=='f-skull'&&ex.id!=='chest-row'&&(!filter||ex.name.toLowerCase().includes(filter)||ex.muscles.join(' ').toLowerCase().includes(filter)||(ex.equipment||'').toLowerCase().includes(filter)));
   document.getElementById('libraryList').innerHTML=all.map(ex=>`
     <div class="lib-item" onclick="showDetail('${ex.id}')">
       <div class="lib-muscle-dot"></div>
@@ -2177,7 +2206,7 @@ function customSet(exId,field,val){
 let swapModalExId=null;
 function showSwap(exId){
   swapModalExId=exId;
-  const all=getAllEx().filter(e=>e.id!==exId&&e.id!=='f-skull');
+  const all=getAllEx().filter(e=>e.id!==exId&&e.id!=='f-skull'&&e.id!=='chest-row');
   const current=getAllEx().find(e=>e.id===exId);
   const grouped={};
   all.forEach(e=>{
