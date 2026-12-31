@@ -798,6 +798,7 @@ configureExercise('goblet-squat',3,'8-12',120,'squat',['Quads','Glutes','Core'])
 configureExercise('rdl',3,'8-12',120,'hinge',['Hamstrings','Glutes','Lower Back']);
 configureExercise('bss',2,'8-10 each leg',90,'unilateral squat',['Quads','Glutes','Hamstrings']);
 configureExercise('dead-bug',2,'8-10 each side',60,'core',['Core','Hip Flexors']);
+configureExercise('plank',2,'30-45 sec',60,'core',['Core','Shoulders']);
 configureExercise('band-pallof',2,'10-12 each side',60,'core',['Core','Obliques']);
 const bandLegCurl={id:'band-leg-curl',name:'Band Leg Curl',sets:2,reps:'12-15',rest:75,movement:'knee flexion',load:['Hamstrings'],muscles:['Hamstrings'],
   video:'https://www.youtube.com/results?search_query=resistance+band+leg+curl+proper+form',
@@ -809,7 +810,7 @@ WORKOUTS.C=[
   byExerciseId('rdl'),
   byExerciseId('bss'),
   bandLegCurl,
-  byExerciseId('dead-bug'),
+  byExerciseId('plank'),
   byExerciseId('band-pallof')
 ];
 
@@ -990,7 +991,7 @@ const FOCUS_NOTES={reardelts:'Useful when extra shoulder-health work is a real p
 const PAIRS={
   A:[['db-bench','lat-raise'],['landmine-single-arm-press','band-pushdown'],['incline-press']],
   B:[['db-row','face-pull'],['band-lat-pulldown','hammer-curl'],['landmine-t-bar-row','band-pull-apart']],
-  C:[['landmine-squat','dead-bug'],['rdl','band-pallof'],['f-rev-lunge','band-leg-curl']]
+  C:[['landmine-squat','plank'],['rdl','band-pallof'],['f-rev-lunge','band-leg-curl']]
 };
 
 
@@ -1029,7 +1030,7 @@ const DEFAULT_EXERCISE_SWAPS={
   B:{'chest-row':'landmine-t-bar-row'},
   C:{'goblet-squat':'landmine-squat','bss':'f-rev-lunge'}
 };
-const FORMER_DEFAULTS=[];
+const FORMER_DEFAULTS=[byExerciseId('dead-bug')];
 Object.entries(DEFAULT_EXERCISE_SWAPS).forEach(([letter,swaps])=>{
   WORKOUTS[letter]=WORKOUTS[letter].map(ex=>{
     const id=swaps[ex.id];
@@ -1130,6 +1131,13 @@ Object.entries(DEFAULT_EXERCISE_SWAPS).forEach(([letter,swaps])=>{
 // Carry forward custom settings for the two former landmine slots.
 const legCustom=S.customProgram.C;
 if(legCustom){
+  // The plank replaces the Dead Bug slot; old rep counts are not hold durations.
+  if(Object.hasOwn(legCustom,'dead-bug')){
+    const {reps,swapId,...settings}=legCustom['dead-bug'];
+    legCustom.plank={...settings,...(swapId&&swapId!=='dead-bug'&&swapId!=='plank'?{swapId}:{}),...legCustom.plank};
+    delete legCustom['dead-bug'];
+    migratedLandmineSettings=true;
+  }
   Object.entries({'landmine-reverse-lunge':'f-rev-lunge','landmine-rotations':'band-pallof'}).forEach(([oldId,newId])=>{
     if(!Object.hasOwn(legCustom,oldId))return;
     legCustom[newId]={...legCustom[oldId],...legCustom[newId]};
@@ -1138,6 +1146,9 @@ if(legCustom){
   });
 }
 Object.values(S.customProgram).forEach(workout=>Object.values(workout||{}).forEach(override=>{
+  if(override?.swapId==='dead-bug'){
+    override.swapId='plank';migratedLandmineSettings=true;
+  }
   if(override?.swapId==='f-skull'||override?.swapId==='chest-row'){
     override.swapId='landmine-t-bar-row';migratedLandmineSettings=true;
   }
@@ -2228,7 +2239,7 @@ function customSet(exId,field,val){
 let swapModalExId=null;
 function showSwap(exId){
   swapModalExId=exId;
-  const all=getAllEx().filter(e=>e.id!==exId&&e.id!=='f-skull'&&e.id!=='chest-row');
+  const all=getAllEx().filter(e=>e.id!==exId&&e.id!=='f-skull'&&e.id!=='chest-row'&&e.id!=='dead-bug');
   const current=getAllEx().find(e=>e.id===exId);
   const grouped={};
   all.forEach(e=>{
