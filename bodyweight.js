@@ -47,7 +47,7 @@
   const sessionKey='ironpath_bodyweight_session_v1';
   const clock=ms=>{const s=Math.floor(Math.max(0,ms)/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
   function eligible(o,group) {
-    return exercises.filter(e=>e.group===group && (o.environment!=='Office'||e.office) &&
+    return exercises.filter(e=>e.id!=='dead-bug' && e.group===group && (o.environment!=='Office'||e.office) &&
       (!(o.low||o.environment==='Office')||!e.impact) && (e.level??0)<=o.intensity &&
       (!(o.environment==='Outdoors')||!wallMoves.has(e.id)));
   }
